@@ -1,0 +1,22 @@
+{
+  "networkSepolia": 11155111,
+  "networkLasna": 5318007,
+  "deployer": "0x3176a5Fd83A67CAF2b86a6c962071E6D9b10e9C8",
+  "adapter": {
+    "address": "0xC83b064b5138f768593b85A44e138eAE7b3965DD",
+    "deployTx": "0xda58337bacfab1dbee0a7b9a0677a9d33c4fdd5d67168d33202f90fb815240f6",
+    "deployBlock": 12252651,
+    "setReactiveSenderTx": "0xa922db0c2038257cf76c1607d3db8ea7b8c46e506d97c75be0e625f706f64eac"
+  },
+  "reactive": {
+    "address": "0x150C727d22460F304893D9ddf5E537Bf2854E846",
+    "deployTx": "0xc031b5b14156f526c65a70a33809181c1ba4db30aa40b0f9a49ca44d889aa432",
+    "deployBlock": 9723723
+  },
+  "ens": {
+    "ethRegistrar": "0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3",
+    "ethRegistry": "0xD4eBcbBdF463C9c45784603Db0dDD499BC44A8B4",
+    "mockUsdc": "0x240b0316df57887dbbe58b586508b19e633a14aa",
+    "callbackProxy": "0xAa14d9Cd0f788Ca23d11805986C1d8bd035D23b4"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "targetName": "gb-cmax-59459",
+  "zeroAppTx": "0x16b39960ea6a217c5035ce6364d95136758e0e45d24d9f7f37161051014d6d84",
+  "watchTx": "0x8792d581a3c639078936b7f2c238bc4c941055780c550196a5d8bdde3c126998",
+  "tickTx": "0xcdf15c610a435d56065cf2983de299e4d4ae7c034fee26753ab1fb29b8f12afe",
+  "tickBlock": 9726000,
+  "reactiveTx": "0x3aab6daaabffd21ad0dcfa7618568af16f96d145ebac9a42eeeac3a65c1cf741",
+  "skippedEvent": {
+    "label": "gb-cmax-59459",
+    "reason": "insufficient allowance",
+    "tx": "0x657f706102d88557ab19308b8bf269c9e5bc3686f54666d46da564da2a789335",
+    "sepBlock": 12252841,
+    "gasUsed": "137842"
+  }
+}

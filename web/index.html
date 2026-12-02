@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garboard — ENSv2 Reactive Auto-Renewal Status</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #121722;
+      --border: #1e2636;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --ok: #3fb950;
+      --warn: #d29922;
+      --err: #f85149;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .label { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+    .val { font-size: 14px; margin-top: 4px; word-break: break-all; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #0f141d; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge-ok { background: rgba(63,185,80,0.15); color: var(--ok); }
+    .badge-warn { background: rgba(210,153,34,0.15); color: var(--warn); }
+    .badge-muted { background: rgba(139,148,158,0.15); color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    button {
+      background: #1f6feb; color: #fff; border: none; border-radius: 6px;
+      padding: 6px 12px; font-size: 12px; cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Garboard — ENSv2 Auto-Renewal Status</h1>
+    <div class="sub">Live on-chain state from Ethereum Sepolia (11155111) and Reactive Lasna (5318007). No mocks.</div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="label">GarboardAdapter (Sepolia)</div>
+        <div class="val mono" id="adapterAddr">Loading...</div>
+      </div>
+      <div class="card">
+        <div class="label">GarboardReactive (Lasna)</div>
+        <div class="val mono" id="reactiveAddr">Loading...</div>
+        <div class="sub" style="margin:4px 0 0" id="rcStats">Balance: -- | Watches: --</div>
+      </div>
+      <div class="card">
+        <div class="label">Latest Cron1000 Tick (Lasna)</div>
+        <div class="val mono" id="latestTick">Loading...</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="label">Watchlist (Live from Sepolia Logs + ETHRegistry)</div>
+      <button onclick="loadAll()">Refresh</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ENS Label</th>
+          <th>Status</th>
+          <th>Live Expiry (UTC)</th>
+          <th>Rules (Window / Renew / Max)</th>
+          <th>Last Result</th>
+          <th>Transactions</th>
+        </tr>
+      </thead>
+      <tbody id="watchlistBody">
+        <tr><td colspan="6" style="color:var(--muted)">Querying Sepolia &amp; Lasna RPCs...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <script>
+    const SEP_RPC = "https://ethereum-sepolia-rpc.publicnode.com";
+    const LASNA_RPC = "https://lasna-rpc.rnk.dev/";
+    const CRON_EMITTER = "0x0000000000000000000000000000000000fffFfF";
+    const CRON1000_TOPIC = "0xe20b31294d84c3661ddc8f423abb9c70310d0cf172aa2714ead78029b325e3f4";
+
+    const ADAPTER_ABI = [
+      "event WatchAdded(bytes32 indexed labelHash, address indexed owner, string label, uint64 expiry, uint64 windowSeconds, uint64 renewSeconds, uint256 maxSpend)",
+      "event Unwatched(bytes32 indexed labelHash, address indexed owner, string label)",
+      "event Renewed(bytes32 indexed labelHash, string label, uint64 newExpiry, uint256 paid)",
+      "event Skipped(bytes32 indexed labelHash, string label, string reason)"
+    ];
+    const REGISTRY_ABI = ["function getExpiry(uint256 id) view returns (uint64)"];
+    const RC_ABI = ["function watchCount() view returns (uint256)"];
+
+    const sepLink = (tx) => `https://sepolia.etherscan.io/tx/${tx}`;
+    const sepAddr = (a) => `https://sepolia.etherscan.io/address/${a}`;
+    const lasnaLink = (tx) => `https://lasna.reactscan.net/tx/${tx}`;
+    const lasnaAddr = (a) => `https://lasna.reactscan.net/address/${a}`;
+    const short = (h) => h ? `${h.slice(0, 8)}...${h.slice(-6)}` : "--";
+    const fmtDur = (s) => {
+      const n = Number(s);
+      if (n % 86400 === 0) return `${n / 86400}d`;
+      if (n % 3600 === 0) return `${n / 3600}h`;
+      return `${n}s`;
+    };
+
+    async function loadAll() {
+      const deployments = await fetch("../deployments.json").then(r => r.json());
+      const adapterAddress = deployments.adapter.address;
+      const reactiveAddress = deployments.reactive.address;
+      const fromBlock = deployments.adapter.deployBlock || 0;
+
+      document.getElementById("adapterAddr").innerHTML = `<a target="_blank" href="${sepAddr(adapterAddress)}">${adapterAddress}</a>`;
+      document.getElementById("reactiveAddr").innerHTML = `<a target="_blank" href="${lasnaAddr(reactiveAddress)}">${reactiveAddress}</a>`;
+
+      const sep = new ethers.JsonRpcProvider(SEP_RPC);
+      const lasna = new ethers.JsonRpcProvider(LASNA_RPC);
+
+      const adapter = new ethers.Contract(adapterAddress, ADAPTER_ABI, sep);
+      const registry = new ethers.Contract(deployments.ens.ethRegistry, REGISTRY_ABI, sep);
+      const rc = new ethers.Contract(reactiveAddress, RC_ABI, lasna);
+
+      const [rcBal, rcCount, lasnaHead, sepHead] = await Promise.all([
+        lasna.getBalance(reactiveAddress),
+        rc.watchCount(),
+        lasna.getBlockNumber(),
+        sep.getBlockNumber()
+      ]);
+
+      document.getElementById("rcStats").textContent =
+        `Balance: ${Number(ethers.formatEther(rcBal)).toFixed(4)} lREACT | Synced Watches: ${rcCount.toString()}`;
+
+      const tickLogs = await lasna.getLogs({
+        address: CRON_EMITTER,
+        topics: [CRON1000_TOPIC],
+        fromBlock: Math.max(0, lasnaHead - 3000),
+        toBlock: lasnaHead
+      });
+      if (tickLogs.length > 0) {
+        const lastTick = tickLogs[tickLogs.length - 1];
+        document.getElementById("latestTick").innerHTML =
+          `<a target="_blank" href="${lasnaLink(lastTick.transactionHash)}">${short(lastTick.transactionHash)}</a> (blk ${lastTick.blockNumber})`;
+      } else {
+        document.getElementById("latestTick").textContent = `No tick in last 3000 blocks (head ${lasnaHead})`;
+      }
+
+      const [added, unwatched, renewed, skipped] = await Promise.all([
+        adapter.queryFilter(adapter.filters.WatchAdded(), fromBlock, sepHead),
+        adapter.queryFilter(adapter.filters.Unwatched(), fromBlock, sepHead),
+        adapter.queryFilter(adapter.filters.Renewed(), fromBlock, sepHead),
+        adapter.queryFilter(adapter.filters.Skipped(), fromBlock, sepHead),
+      ]);
+
+      const map = new Map();
+      const ensure = (lh) => {
+        if (!map.has(lh)) map.set(lh, { labelHash: lh, label: lh, active: false, watchTx: null, lastTx: null, lastResult: "Pending tick" });
+        return map.get(lh);
+      };
+
+      const allEvents = [
+        ...added.map(e => ({ kind: "WatchAdded", block: e.blockNumber, idx: e.index, e })),
+        ...unwatched.map(e => ({ kind: "Unwatched", block: e.blockNumber, idx: e.index, e })),
+        ...renewed.map(e => ({ kind: "Renewed", block: e.blockNumber, idx: e.index, e })),
+        ...skipped.map(e => ({ kind: "Skipped", block: e.blockNumber, idx: e.index, e })),
+      ].sort((a, b) => a.block - b.block || a.idx - b.idx);
+
+      for (const item of allEvents) {
+        const lh = item.e.args.labelHash;
+        const entry = ensure(lh);
+        if (item.kind === "WatchAdded") {
+          entry.label = item.e.args.label;
+          entry.active = true;
+          entry.windowSeconds = item.e.args.windowSeconds;
+          entry.renewSeconds = item.e.args.renewSeconds;
+          entry.maxSpend = item.e.args.maxSpend;
+          entry.watchTx = item.e.transactionHash;
+        } else if (item.kind === "Unwatched") {
+          entry.active = false;
+          entry.unwatchTx = item.e.transactionHash;
+        } else if (item.kind === "Renewed") {
+          entry.lastResult = `Renewed (+${ethers.formatUnits(item.e.args.paid, 6)} USDC)`;
+          entry.lastKind = "ok";
+          entry.lastTx = item.e.transactionHash;
+        } else if (item.kind === "Skipped") {
+          entry.lastResult = `Skipped: ${item.e.args.reason}`;
+          entry.lastKind = "warn";
+          entry.lastTx = item.e.transactionHash;
+        }
+      }
+
+      const entries = Array.from(map.values());
+      const expiries = await Promise.all(entries.map(en => registry.getExpiry(BigInt(en.labelHash)).catch(() => 0n)));
+
+      const tbody = document.getElementById("watchlistBody");
+      tbody.innerHTML = "";
+      for (let i = 0; i < entries.length; i++) {
+        const en = entries[i];
+        const exp = Number(expiries[i]);
+        const expDate = exp > 0 ? new Date(exp * 1000).toISOString().replace(".000Z", "Z") : "--";
+        const statusBadge = en.active
+          ? `<span class="badge badge-ok">Active</span>`
+          : `<span class="badge badge-muted">Unwatched</span>`;
+        const resBadge = en.lastKind === "ok"
+          ? `<span class="badge badge-ok">${en.lastResult}</span>`
+          : en.lastKind === "warn"
+            ? `<span class="badge badge-warn">${en.lastResult}</span>`
+            : `<span class="badge badge-muted">${en.lastResult}</span>`;
+
+        const txs = [];
+        if (en.watchTx) txs.push(`<a target="_blank" href="${sepLink(en.watchTx)}">watch</a>`);
+        if (en.lastTx) txs.push(`<a target="_blank" href="${sepLink(en.lastTx)}">callback</a>`);
+        if (en.unwatchTx) txs.push(`<a target="_blank" href="${sepLink(en.unwatchTx)}">unwatch</a>`);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono"><strong>${en.label}</strong></td>
+          <td>${statusBadge}</td>
+          <td class="mono">${expDate}</td>
+          <td class="mono">${fmtDur(en.windowSeconds)} / ${fmtDur(en.renewSeconds)} / ${ethers.formatUnits(en.maxSpend, 6)} USDC</td>
+          <td>${resBadge}</td>
+          <td class="mono">${txs.join(" · ")}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+.env
+.env.*
+node_modules/
+artifacts/
+cache/
+dist/
+.DS_Store
+*.log
+*.png
+*.jpg
+*.webp
+browser_evidence/
+brain/

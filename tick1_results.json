@@ -1,0 +1,94 @@
+{
+  "latencyNames": [
+    "garboard157563",
+    "gb-lat1-59459",
+    "gb-lat2-59459",
+    "gb-lat3-59459",
+    "gb-lat4-59459"
+  ],
+  "cWin": "gb-cwin-59459",
+  "cMax": "gb-cmax-59459",
+  "tickTx": "0xc5b105d1197d0ef25ae5b5be52be090742deb968eb029e12b30e5add42ea3108",
+  "tickBlock": 9725000,
+  "tickTs": 1796160786,
+  "reactiveTx": "0x0565dd1be93d2f0fb190b7c88be3ad89f39e5bd914615a365004fb7b61241b1a",
+  "rcBalBefore": "0.360738",
+  "rcBalAfter": "0.279473",
+  "results": {
+    "0xf39516ec25a5ec19e4f70d445dd8b835a50e4d82cf2e2b4df53e263904b1943f": {
+      "type": "Renewed",
+      "label": "garboard157563",
+      "tx": "0xfa7be662f1fb84c3a1bab86de64465a1ece2e3f3b26400111fb101472e59eb9b",
+      "sepBlock": 12252756,
+      "ts": 1796160792,
+      "deltaSec": 6,
+      "gasUsed": "231739",
+      "newExpiry": "1803415272",
+      "paid": "613701"
+    },
+    "0xd31e5afd3fb561d0c5c29987d41b5683ac901fc11842b14083716d443e491958": {
+      "type": "Renewed",
+      "label": "gb-lat1-59459",
+      "tx": "0xc2766e70a77de0b3916bea84b5f90b644f02a000ad5ce663da879d4011984648",
+      "sepBlock": 12252757,
+      "ts": 1796160804,
+      "deltaSec": 18,
+      "gasUsed": "231137",
+      "newExpiry": "1800998088",
+      "paid": "613701"
+    },
+    "0xaf817c50736acca6e8cec49e62b4a9de3e59d6336566ee0970e0bf2333adbfd3": {
+      "type": "Renewed",
+      "label": "gb-lat2-59459",
+      "tx": "0x3b11059e2debdce6ac08630ee253a47c823ae7059f04c9e0c5dee7ce72a883c5",
+      "sepBlock": 12252757,
+      "ts": 1796160804,
+      "deltaSec": 18,
+      "gasUsed": "231137",
+      "newExpiry": "1800998100",
+      "paid": "613701"
+    },
+    "0xdf1f922b0b415b994fff679efb8b386c81ef193c6e5f8ebb587f3d7c9d0edf12": {
+      "type": "Renewed",
+      "label": "gb-lat3-59459",
+      "tx": "0x0d31b9521e6b904f1511af5c783596b9c5709a9e5352c7ea52bd7e4f233e5739",
+      "sepBlock": 12252757,
+      "ts": 1796160804,
+      "deltaSec": 18,
+      "gasUsed": "231137",
+      "newExpiry": "1800998112",
+      "paid": "613701"
+    },
+    "0xaef79399474a493c09034af36051f08d76ea32d8a1574f3f377a5ef63e88b12d": {
+      "type": "Renewed",
+      "label": "gb-lat4-59459",
+      "tx": "0x1ddf64ff7035ae50d8dbf8300ebf9cf9fe9ef8c884f3669a90c5736452284282",
+      "sepBlock": 12252757,
+      "ts": 1796160804,
+      "deltaSec": 18,
+      "gasUsed": "231137",
+      "newExpiry": "1800998124",
+      "paid": "613701"
+    },
+    "0x1aad44d84d2dc4ed810919a2127712134c6894dd95582ac5dc7d2c34ff7725f1": {
+      "type": "Skipped",
+      "label": "gb-cmax-59459",
+      "reason": "price exceeds maxSpend",
+      "tx": "0xcd1b5e6ffa617de3f97d4aea7ed04ff99bd35ba68c86b2bcc43d140a7d87e8a4",
+      "sepBlock": 12252757,
+      "ts": 1796160804,
+      "deltaSec": 18,
+      "gasUsed": "131621"
+    },
+    "0x2bdda60c3be460cf349cb8caeee3a73ee58b1eed95c794f7f2e2bfed29c501df": {
+      "type": "Skipped",
+      "label": "gb-cwin-59459",
+      "reason": "outside window",
+      "tx": "0x7778a89fbdb58e73fd2786e08b3e8025cf8df874d8f97c1420918cb88174b505",
+      "sepBlock": 12252757,
+      "ts": 1796160804,
+      "deltaSec": 18,
+      "gasUsed": "88076"
+    }
+  }
+}

@@ -13,6 +13,7 @@ import {
   SidebarLeft01Icon,
   SidebarLeftIcon,
 } from "@/components/icon";
+import { ManageWatchCard } from "@/components/app/ManageWatchCard";
 import { ThemeToggle } from "@/components/landing/ThemeToggle";
 import { Card, Chip, GarboardMark, OrvButton, StatusText } from "@/components/orv";
 import { PageHeader, TBODY, THEAD_ROW, TABLE } from "@/components/pages/PageHeader";
@@ -29,6 +30,12 @@ import {
   shortHash,
   type GarboardSnapshotState,
 } from "@/lib/live";
+import {
+  connectEip1193Wallet,
+  getEthereumProvider,
+  readWalletInfo,
+  type WalletInfo,
+} from "@/lib/wallet";
 import { cn } from "@/lib/utils";
 
 export default function AppConsolePage() {
@@ -36,6 +43,10 @@ export default function AppConsolePage() {
   const [loading, setLoading] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const [wallet, setWallet] = useState<WalletInfo | null>(null);
+  const [connecting, setConnecting] = useState(false);
+  const [walletNotice, setWalletNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -47,6 +58,60 @@ export default function AppConsolePage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const refreshWallet = useCallback(async () => {
+    if (!wallet) return;
+    const eth = getEthereumProvider();
+    let chainId = wallet.chainId;
+    if (eth) {
+      const hex = (await eth.request({ method: "eth_chainId" }).catch(() => null)) as string | null;
+      if (hex) chainId = Number.parseInt(hex, 16);
+    }
+    const info = await readWalletInfo(wallet.address, chainId);
+    setWallet(info);
+  }, [wallet]);
+
+  const handleConnect = useCallback(async () => {
+    setConnecting(true);
+    setWalletNotice(null);
+    try {
+      const { address, chainId } = await connectEip1193Wallet();
+      const info = await readWalletInfo(address, chainId);
+      setWallet(info);
+    } catch (err) {
+      setWalletNotice(err instanceof Error ? err.message : "Failed to connect wallet.");
+    } finally {
+      setConnecting(false);
+    }
+  }, []);
+
+  const handleDisconnect = useCallback(() => {
+    setWallet(null);
+    setWalletNotice(null);
+  }, []);
+
+  useEffect(() => {
+    const eth = getEthereumProvider();
+    if (!eth?.on || !eth.removeListener || !wallet) return;
+    const onAccountsChanged = (accounts: unknown) => {
+      const list = Array.isArray(accounts) ? (accounts as string[]) : [];
+      if (list.length === 0) {
+        setWallet(null);
+      } else {
+        void readWalletInfo(list[0] as `0x${string}`, wallet.chainId).then(setWallet);
+      }
+    };
+    const onChainChanged = (hex: unknown) => {
+      const nextChain = typeof hex === "string" ? Number.parseInt(hex, 16) : wallet.chainId;
+      void readWalletInfo(wallet.address, nextChain).then(setWallet);
+    };
+    eth.on("accountsChanged", onAccountsChanged);
+    eth.on("chainChanged", onChainChanged);
+    return () => {
+      eth.removeListener?.("accountsChanged", onAccountsChanged);
+      eth.removeListener?.("chainChanged", onChainChanged);
+    };
+  }, [wallet]);
 
   const cfg = GARBOARD_CONFIG;
   const ml = cfg.mainLoop;
@@ -182,6 +247,15 @@ export default function AppConsolePage() {
             <span className="text-orv-ink-2">status</span>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            {wallet ? (
+              <Chip tone={wallet.chainId === cfg.chains.sepolia.chainId ? "success" : "warning"} dot>
+                {shortHash(wallet.address)}
+              </Chip>
+            ) : (
+              <OrvButton size="sm" onClick={() => void handleConnect()} pending={connecting}>
+                Connect Wallet
+              </OrvButton>
+            )}
             <Chip tone="info" dot>Sepolia testnet</Chip>
             <ThemeToggle />
           </div>
@@ -248,6 +322,30 @@ export default function AppConsolePage() {
                 Inspect on Reactscan &rarr;
               </a>
             </Card>
+
+            {walletNotice ? (
+              <Card radius={12} className="flex items-center justify-between gap-3 px-4 py-3 text-[13px]">
+                <span className="text-foreground">{walletNotice}</span>
+                <button
+                  type="button"
+                  onClick={() => setWalletNotice(null)}
+                  className="font-mono text-[12px] text-primary hover:underline"
+                >
+                  Dismiss
+                </button>
+              </Card>
+            ) : null}
+
+            {/* Interactive Wallet & Watch Manager */}
+            <ManageWatchCard
+              isPaused={isPaused}
+              wallet={wallet}
+              connecting={connecting}
+              onConnect={handleConnect}
+              onDisconnect={handleDisconnect}
+              onRefreshWallet={refreshWallet}
+              onTxConfirmed={load}
+            />
 
             {/* 4 KPI Tiles */}
             <div className="grid grid-cols-4 gap-3 max-[1199.98px]:grid-cols-2 max-[640px]:grid-cols-1">

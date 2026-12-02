@@ -123,7 +123,11 @@ export async function fetchGarboardState(): Promise<GarboardSnapshotState> {
           row.windowSeconds = Number(args.windowSeconds);
           row.renewSeconds = Number(args.renewSeconds);
           row.maxSpendUnits = String(args.maxSpend);
+          row.lastResult = "Pending tick";
+          row.lastKind = "neutral";
           row.watchTx = raw.transactionHash;
+          row.lastTx = undefined;
+          row.unwatchTx = undefined;
         } else if (decoded.eventName === "Unwatched") {
           row.active = false;
           row.unwatchTx = raw.transactionHash;

@@ -1,0 +1,87 @@
+{
+  "unwWinTxHash": "0x6ccbe2da2a6e654a4bf7209bd29514c7415b2a21694f4d8f0d03695e2415514f",
+  "wT5Tx": "0x4a06536869f674cfbdac5bf1f7792b09a0211ec2e2e5e3884952b19b80f16a0d",
+  "wT2Tx": "0x20cc18d3d39965ebfc66feaa993972c349b812ef265df4efb612c768cacd463d",
+  "unwT2Tx": "0x934b967892f0f2d63d72ac73c66dc4ee6677d3073832df880178ce66c584e64d",
+  "pauseTx": "0x73cde54e054416d39d0ee0d85b54795736cf0d4c2b20fc9c9b2136edbc19f8eb",
+  "t5Label": "gb-t5-02157",
+  "t5ExpiryBefore": "1798621476",
+  "t5Renewed": {
+    "tx": "0x13726e423c8fbe8b003f48494c8f56311b9809491af551c4bb0bdd1565e27470",
+    "newExpiry": "1798621477",
+    "paid": "1",
+    "gasUsed": "229933"
+  },
+  "t4ZeroCallbacks": true,
+  "ticks": [
+    {
+      "tickIdx": 1,
+      "tickTx": "0x661547a7de8f8e17f69dd43e672b4aa6f91f03c3f7ad38cc7c8b6b2808c4a897",
+      "tickBlock": 9764000,
+      "reactiveTx": "0xed85b5e9fb62ba49f644a6822624dd9a219ff21981db29d2b9f8e4202bff6e2a",
+      "reactiveGas": "110079",
+      "t2CbTx": "0x21ab0f9bb0aa3141f16d6dfeee77feec9fc82b26dc1968c0330712e1b184faab",
+      "t2CbGas": "131621",
+      "t2Reason": "price exceeds maxSpend",
+      "lReactSpent": "0.0267314",
+      "adapterEthSpent": "0.000000000006048834"
+    },
+    {
+      "tickIdx": 2,
+      "tickTx": "0xc56cd62774c8b633b7c07fa7cf8cf11542314301d53f6406f3c890a0b0f94f64",
+      "tickBlock": 9765000,
+      "reactiveTx": "0x3779bb97169ec58ee558923b51df6c88f8f497e0f6ead9e78afbbcc813ed54b3",
+      "reactiveGas": "93174",
+      "t2CbTx": "0x7740a0c0faaf1b2cd2c590efb4e822f611abba84da3276fa4589aa3431e82d91",
+      "t2CbGas": "131621",
+      "t2Reason": "price exceeds maxSpend",
+      "lReactSpent": "0.0133998",
+      "adapterEthSpent": "0.000000000002373701"
+    },
+    {
+      "tickIdx": 3,
+      "tickTx": "0x378ac47280d86a1f8834329baaf36fb6cba2d2952de3f39abad1487a71bc5b1f",
+      "tickBlock": 9766000,
+      "reactiveTx": "0x636657620b0a47a050003c918cdbe0cf12632c87b08cb8cf88604196e6b925ba",
+      "reactiveGas": "93198",
+      "t2CbTx": "0xfa52f011f47bd985c751417d18907840093827aa1bc6a486b770a55a116b3e69",
+      "t2CbGas": "131621",
+      "t2Reason": "price exceeds maxSpend",
+      "lReactSpent": "0.0133998",
+      "adapterEthSpent": "0.000000000002589492"
+    }
+  ],
+  "totalBurnSincePreStress": "0.1488611",
+  "rcBalFinal": "0.1991116",
+  "adapterEthSpent": "0.000000000011012027",
+  "walletSepEthSpent": "0.000000000008249336",
+  "walletLasnaLreactSpent": "0.00584528",
+  "healthEnd": {
+    "account": {
+      "debt": "0",
+      "reserves": "0",
+      "legacyDebt": "0",
+      "legacyReserves": "0",
+      "balance": "199111600000000000"
+    },
+    "subscriptions": {
+      "total": 0,
+      "active": 0
+    },
+    "feeModel": {
+      "perReaction": "0.016 REACT",
+      "cushion": "0.16 REACT",
+      "assumedReactGas": "60000",
+      "extraGas": "100000",
+      "coeffPer1000": "1000",
+      "feeParamsLive": true
+    },
+    "revertRate": {
+      "reverts": 0,
+      "windowBlocks": 20001,
+      "perHour": 0,
+      "flagAbovePerHour": 6
+    },
+    "rpcRequests": 12
+  }
+}

@@ -2,6 +2,8 @@
 
 On-chain ENSv2 auto-renewal powered by **Reactive Network** (`Cron1000` on Lasna `5318007` -> Callback Proxy on Ethereum Sepolia `11155111`).
 
+- **Live UI**: **https://garboard-pi.vercel.app** ([App Console](https://garboard-pi.vercel.app/app.html))
+- **Stress Test Report**: [STRESS_TEST_REPORT.md](./STRESS_TEST_REPORT.md)
 - **No off-chain cron bots**
 - **No gas price logic in the reactive contract**
 - **No AI, no second destination chain**
@@ -83,11 +85,15 @@ One `Cron1000` tick on Lasna ([`0xc5b105...3108`](https://lasna.reactscan.net/tx
 
 ---
 
-## Honest Limits
+## Known limits and production hardening
 
 - **Testnet `MockUSDC`**: Uses ENS's own Sepolia `MockUSDC` payment token rather than mainnet USDC.
 - **ENSv2 Sepolia (`07e55a0`)**: Pinned to the deployed Sepolia ENSv2 `ETHRegistrar` struct ABI (`renew((string,uint64,bytes32),address)`).
-- **`Cron1000` ~18-minute loop**: `Cron1000` fires every 1,000 Lasna blocks (~1,087s). Once a tick fires, cross-chain callback delivery to Sepolia takes 6–18 seconds (12s Sepolia block time, not sub-second).
+- **`Cron1000` ~18-minute loop**: Measured `1,088s–1,095s` across 7 consecutive Lasna `Cron1000` ticks. Once a tick fires, cross-chain callback delivery to Sepolia takes 6–18 seconds (12s Sepolia block time, not sub-second).
+- **F1 — Open `watch`/`unwatch` cost amplification** (`~0.0131 lREACT` per reaction; 8 pairs drain `0.20 lREACT` while active): `GarboardReactive` is kept paused (`0` subscriptions) outside demo windows so spam events burn `0 lREACT`. *Production fix*: restrict `watch()` to `ETHRegistry.ownerOf(tokenId)` and require a small refundable deposit or per-address watch limit.
+- **T2 — Stuck-watch retry loop** (`0.0133998 lREACT` / tick for a single `Skipped` watch): *Production fix*: back off or disarm a watch in `GarboardReactive` after `Skipped` until the owner re-arms it or `N` hours elapse, plus a per-owner watch cap.
+- **T3 — Unbounded per-tick callback loop** (extrapolated `~51` due watches under Lasna's `900,000` gas limit; no per-tick cap): *Production fix*: cap callbacks per tick with a rotating cursor index so excess watches spill to the next tick.
+- **Grace-period cutoff**: `GarboardAdapter` skips with `"expired"` once `block.timestamp >= expiry`. *Production fix*: add an opt-in grace-period flag if post-expiry renewals are desired.
 
 ---
 

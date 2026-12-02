@@ -1,5 +1,8 @@
 .env
 .env.*
+.vercel/
+.next/
+out/
 node_modules/
 artifacts/
 cache/
@@ -11,3 +14,5 @@ dist/
 *.webp
 browser_evidence/
 brain/
+
+.vercel

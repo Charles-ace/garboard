@@ -2,7 +2,7 @@
 
 On-chain ENSv2 auto-renewal powered by **Reactive Network** (`Cron1000` on Lasna `5318007` -> Callback Proxy on Ethereum Sepolia `11155111`).
 
-- **Live UI**: **https://garboard-pi.vercel.app** ([App Console](https://garboard-pi.vercel.app/app.html))
+- **Live UI**: **https://garboard-pi.vercel.app** ([App Console](https://garboard-pi.vercel.app/app))
 - **Stress Test Report**: [STRESS_TEST_REPORT.md](./STRESS_TEST_REPORT.md)
 - **No off-chain cron bots**
 - **No gas price logic in the reactive contract**

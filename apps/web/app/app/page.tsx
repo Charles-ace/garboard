@@ -47,16 +47,17 @@ export default function AppConsolePage() {
   const [wallet, setWallet] = useState<WalletInfo | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [walletNotice, setWalletNotice] = useState<string | null>(null);
+  const [autoPoll, setAutoPoll] = useState(true);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     const data = await fetchGarboardState();
     setState(data);
-    setLoading(false);
+    if (!silent) setLoading(false);
   }, []);
 
   useEffect(() => {
-    void load();
+    void load(false);
   }, [load]);
 
   const refreshWallet = useCallback(async () => {
@@ -70,6 +71,16 @@ export default function AppConsolePage() {
     const info = await readWalletInfo(wallet.address, chainId);
     setWallet(info);
   }, [wallet]);
+
+  useEffect(() => {
+    if (!autoPoll) return;
+    const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      void load(true);
+      if (wallet) void refreshWallet();
+    }, 15_000);
+    return () => clearInterval(timer);
+  }, [autoPoll, load, wallet, refreshWallet]);
 
   const handleConnect = useCallback(async () => {
     setConnecting(true);
@@ -268,7 +279,10 @@ export default function AppConsolePage() {
               description="Garboard automatically renews ENSv2 names on Sepolia via Reactive Network Cron1000 ticks within owner-defined spend caps."
               actions={
                 <>
-                  <OrvButton variant="secondary" size="sm" onClick={() => void load()} pending={loading}>
+                  <OrvButton variant="secondary" size="sm" onClick={() => setAutoPoll((v) => !v)}>
+                    {autoPoll ? "Auto-poll: 15s" : "Auto-poll: Off"}
+                  </OrvButton>
+                  <OrvButton variant="secondary" size="sm" onClick={() => void load(false)} pending={loading}>
                     <Icon icon={RefreshIcon} size={14} />
                     Refresh RPC
                   </OrvButton>
